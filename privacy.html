@@ -132,7 +132,7 @@
         <a href="index.html" class="back-link">← Back to Focus Pocus</a>
 
         <h1>Privacy Policy</h1>
-        <p><strong>Last Updated:</strong> July 14, 2026</p>
+        <p><strong>Last Updated:</strong> November 29, 2026</p>
 
         <p>This Privacy Policy describes how Infinicada ("I", "me", or "my") handles information when you use the Focus Pocus mobile application (the "App").</p>
 
@@ -143,6 +143,7 @@
             <li><strong>No Personal Information:</strong> The App does not require you to create an account, log in, or provide your name, email address, or phone number.</li>
             <li><strong>No Advertising ID:</strong> The advertising identifier (AD_ID) is explicitly removed from the App. There is no cross-app tracking or ad targeting of any kind.</li>
             <li><strong>Local App Data:</strong> All configuration settings, blocked app lists, focus session history, and usage statistics are stored locally on your device and are never transmitted to external servers. This data is also excluded from Android cloud backups and device-to-device transfers, so it never leaves your device even through system backup.</li>
+            <li><strong>Backups You Make:</strong> If you choose to, the App can export your settings and history to a backup file, or save one automatically to a folder you pick. These files are written only where you tell the App to put them; the App never uploads them anywhere itself. If you choose a folder that a cloud service syncs, that service's own terms apply to the file.</li>
             <li><strong>Anonymous Analytics (see Section 2):</strong> The App collects anonymous crash reports and basic usage statistics via Firebase (Google). No personal data is included in these reports. This sharing is enabled by default; the setting is shown to you during onboarding, and you can turn it off at any time in Settings.</li>
         </ul>
 
@@ -161,12 +162,13 @@
         <ul>
             <li><strong>NFC (Near Field Communication):</strong> Required to detect when you tap your phone against an NFC tag to toggle focus on/off. Tag data is processed locally in real-time and never stored or transmitted.</li>
             <li><strong>Accessibility Service:</strong> Required to monitor which app is in the foreground so Focus Pocus can enforce blocking and time limits. This monitoring happens entirely on-device; no app activity is uploaded.</li>
-            <li><strong>Notification Access:</strong> Required to cancel notifications from blocked apps during active focus sessions, preventing interruptions from slipping through.</li>
             <li><strong>Do Not Disturb Access:</strong> Required to optionally silence all device notifications during a focus session. Only activated if you choose this setting; all control stays on-device.</li>
-            <li><strong>Usage Stats Access:</strong> Required to track per-app screen time for daily time limits and the Insights dashboard. Usage data is stored locally on your device and never transmitted.</li>
+            <li><strong>Usage Stats Access:</strong> Required to count time spent in the productive apps you choose (which earns mana) and to show screen time in Insights. Usage data is stored locally on your device and never transmitted.</li>
             <li><strong>Post Notifications:</strong> Required to display focus session status updates and schedule reminders in the system notification shade.</li>
+            <li><strong>Schedule Exact Alarms:</strong> Required so scheduled rituals start and end on time. Alarms are set and handled entirely on-device.</li>
+            <li><strong>Battery Optimization Exemption:</strong> Requested only with your consent, so Android doesn't stop the App's enforcement in the background. It grants no access to any data.</li>
             <li><strong>Receive Boot Completed:</strong> Required to restore active focus sessions and scheduled rituals after your device restarts, so blocking resumes automatically without manual intervention.</li>
-            <li><strong>Device Owner / Device Admin (optional — Warden Mode):</strong> Only if you explicitly provision Focus Pocus as device owner via a manual, one-time adb command. The App uses this role for exactly two things: suspending blocked apps at the system level during focus sessions, and preventing the App's own uninstall while Warden Mode is active. It is never used for monitoring, data access, or remote control, no additional data is collected or transmitted, and you can remove the role at any time in Settings → Warden Mode (outside an active focus session).</li>
+            <li><strong>Device Owner / Device Admin (optional — Warden Mode):</strong> Only if you explicitly provision Focus Pocus as device owner via a manual, one-time adb command. The App uses this role for exactly two things: suspending blocked apps at the system level during focus sessions (and Mana Well apps while no pact is running), and preventing the App's own uninstall while Warden Mode is active. It is never used for monitoring, data access, or remote control, no additional data is collected or transmitted, and you can remove the role in Settings → Warden Mode after a 24-hour cooling-off request, outside an active focus session.</li>
         </ul>
 
         <h2>4. Data Retention</h2>

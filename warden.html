@@ -1123,9 +1123,9 @@
                         <p>Starting a break lifts every suspension instantly; ending it brings them back. Dispel the session and everything returns to normal. The Warden enforces the spell — it doesn't change what the spell says.</p>
                     </div>
                     <div class="doc-card reveal">
-                        <div class="doc-card-icon" aria-hidden="true">🏆</div>
-                        <h3>Earned unlocks are honored</h3>
-                        <p>Satisfied a Conditional Unlock by putting in your productive time? Apps freed by it aren't suspended. And your launcher, keyboard, and core system apps are <strong>never</strong> touched — nor is Focus Pocus itself.</p>
+                        <div class="doc-card-icon" aria-hidden="true">💧</div>
+                        <h3>Well apps stay grey</h3>
+                        <p>With <strong>Grey Out Well Apps</strong> on, every Mana Well app stays suspended — and out of launcher suggestions — whenever no pact is running. To open one, tap it in the <strong>Request time</strong> panel on the Well tab; the pact un-greys it for exactly the minutes you chose. Your launcher, keyboard, and core system apps are <strong>never</strong> touched — nor is Focus Pocus itself.</p>
                     </div>
                 </div>
 
@@ -1152,14 +1152,14 @@
                                 <td>Blocked entirely while Warden Mode is active.</td>
                             </tr>
                             <tr>
-                                <td><strong>Wards — daily &amp; session time limits</strong></td>
-                                <td><span class="who service">Accessibility service</span></td>
-                                <td>Usage tracking, cooldowns, and escalating friction.</td>
+                                <td><strong>Well apps with no running pact</strong></td>
+                                <td><span class="who warden">The Warden</span></td>
+                                <td>Suspended around the clock; a pact lifts the suspension for exactly its minutes.</td>
                             </tr>
                             <tr>
-                                <td><strong>Pacts (blocked by default)</strong></td>
+                                <td><strong>Pacts &amp; the Mana Well</strong></td>
                                 <td><span class="who service">Accessibility service</span></td>
-                                <td>The pact screen, anti-reflex pause, and seals.</td>
+                                <td>The pact screen and its three-second pause, the shared pool, and closing the app when a pact runs out.</td>
                             </tr>
                             <tr>
                                 <td><strong>Session &amp; break timers</strong></td>
@@ -1190,7 +1190,7 @@
                     <h3>Exactly two powers used</h3>
                     <p class="doc-lead">Device owners <em>can</em> do a lot. Focus Pocus registers <code>FocusDeviceAdminReceiver</code> as its admin component and uses the role for precisely two things:</p>
                     <ul class="req-list">
-                        <li class="yes"><span><strong><code>DevicePolicyManager.setPackagesSuspended()</code></strong> — suspends blocked apps for the duration of a session. This is the same system mechanism Android's own Digital Wellbeing uses to pause apps.</span></li>
+                        <li class="yes"><span><strong><code>DevicePolicyManager.setPackagesSuspended()</code></strong> — suspends blocked apps for the duration of a session, and Well apps whenever no pact is running. This is the same system mechanism Android's own Digital Wellbeing uses to pause apps.</span></li>
                         <li class="yes"><span><strong><code>DevicePolicyManager.setUninstallBlocked()</code></strong> — pins Focus Pocus itself in place. Device-owner apps can't be uninstalled anyway; the explicit flag covers the edge cases.</span></li>
                         <li class="no"><span>No remote administration, no policy pushes, no monitoring, no data access. There is no server side to Warden Mode at all — every decision is made on your phone, by code you can read.</span></li>
                     </ul>
@@ -1198,7 +1198,7 @@
 
                 <div class="reveal">
                     <h3>A reconciling loop, not a switch</h3>
-                    <p class="doc-lead">Focus Pocus continuously computes the set of packages that <em>should</em> be suspended right now — session active? on a break? which enchantments are cast? any conditional unlocks satisfied? — minus the permanent exemptions (itself, launchers, keyboards, system UI). That desired set is diffed against what's actually applied on <strong>every session transition and once a minute</strong> from the background service.</p>
+                    <p class="doc-lead">Focus Pocus continuously computes the set of packages that <em>should</em> be suspended right now — session active? on a break? which enchantments are cast? which Well apps have a running pact? — minus the permanent exemptions (itself, launchers, keyboards, system UI). That desired set is diffed against what's actually applied on <strong>every session transition and once a minute</strong> from the background service.</p>
                     <p class="doc-lead">Because the sync is an idempotent diff, the system converges to the correct state after anything: a crash, a reboot, even installing a new app mid-session — with auto-banish on, a freshly installed distraction greys out within the minute.</p>
                 </div>
 
@@ -1273,7 +1273,7 @@
                     <span class="step-number" aria-hidden="true">4</span>
                     <div class="setup-step-body">
                         <h3>Confirm, enable, restore</h3>
-                        <p>Back on the phone: <strong>Settings → Warden Mode → "I ran the command — check status"</strong>. Once the app confirms the Warden is in place, switch on <strong>Grey Out Blocked Apps</strong> to enable OS-level suspension.</p>
+                        <p>Back on the phone: <strong>Settings → Warden Mode → "I ran the command — check status"</strong>. Once the app confirms the Warden is in place, switch on <strong>Grey Out Blocked Apps</strong> to enable OS-level suspension. <strong>Grey Out Well Apps</strong> rides on the same switch and is on by default.</p>
                         <p class="aside">Now re-add your accounts and reinstall anything you removed. The no-accounts rule only applies at the moment of provisioning — normal life resumes immediately after.</p>
                     </div>
                 </div>
@@ -1325,7 +1325,7 @@
                 <div class="reveal">
                     <span class="eyebrow">The Dispelling</span>
                     <h2>Turning it off</h2>
-                    <p class="doc-lead">Warden Mode is a commitment, not a trap. <strong>Settings → Warden Mode → Remove Warden Mode</strong> lifts every suspension, unblocks uninstall, and hands the device-owner role back — the app becomes as ordinary and uninstallable as any other.</p>
+                    <p class="doc-lead">Warden Mode is a commitment, not a trap. Removal starts with <strong>Settings → Warden Mode → Request Warden removal</strong>, which begins a <strong>24-hour cooling-off</strong> period you can cancel at any time. Once it passes, removing the Warden lifts every suspension, unblocks uninstall, and hands the device-owner role back — the app becomes as ordinary and uninstallable as any other.</p>
                     <p class="doc-lead">Two things are true by design: removal is <strong>refused while a focus session is running</strong>, and system settings can't strip a device owner from the outside — the only doors are the app's own removal flow or a factory reset. Getting protection back afterwards means performing the adb ritual again. That friction is the feature: quitting is always possible, but never impulsive.</p>
                 </div>
             </div>
