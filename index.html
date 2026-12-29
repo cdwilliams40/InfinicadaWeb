@@ -1,2035 +1,310 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js" data-theme="slate" data-mode="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Focus Pocus – Free NFC App Blocker for Android</title>
-    <meta name="description" content="Focus Pocus is a free, privacy-first Android app blocker. Put your worst apps behind the Mana Well — one slowly refilling pool of minutes — cast focus sessions by hand, on a schedule or with an NFC talisman, and earn mana for focusing. Enforce it all at the OS level with Warden Mode. No subscriptions, no ads, no personal data — just optional anonymous crash and usage stats you can switch off.">
-
-    <!-- Open Graph / Social Sharing -->
+    <title>Focus Pocus – Free app blocker for Android</title>
+    <meta name="description" content="A free, open-source Android app blocker. Your most distracting apps share one slowly refilling time bank, and focus sessions block them by hand, on a schedule or with an NFC tag. No ads, no account.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Focus Pocus – Free NFC App Blocker for Android">
-    <meta property="og:description" content="Pay for distracting apps from one slowly refilling Mana Well, cast focus sessions with NFC talismans or schedules, and enforce it at the OS level with Warden Mode. Free, private, and open source.">
-
-    <!-- Twitter Card -->
+    <meta property="og:title" content="Focus Pocus – Free app blocker for Android">
+    <meta property="og:description" content="A free, open-source Android app blocker. Your most distracting apps share one slowly refilling time bank, and focus sessions block them by hand, on a schedule or with an NFC tag. No ads, no account.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Focus Pocus – Free NFC App Blocker for Android">
-    <meta name="twitter:description" content="Pay for distracting apps from one slowly refilling Mana Well, cast focus sessions with NFC talismans or schedules, and enforce it at the OS level with Warden Mode. Free, private, and open source.">
-
-    <!-- Favicon -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-
-    <style>
-        /*
-         * Palette mirrors the app's Material 3 dark theme
-         * (ui/theme/Color.kt in the FocusPocus repo).
-         */
-        :root {
-            --bg: #14111F;
-            --surface-lowest: #0E0B18;
-            --surface-low: #1C1828;
-            --surface: #201C2D;
-            --surface-high: #2B2638;
-            --surface-highest: #363043;
-            --text: #E7E1F0;
-            --text-muted: #CBC4DB;
-            --text-faint: #948EA5;
-            --primary: #CDBCF5;
-            --on-primary: #322062;
-            --primary-container: #49397A;
-            --on-primary-container: #E8DEFF;
-            --gold: #E9C16C;
-            --gold-container: #5A431A;
-            --on-gold-container: #FFDEA6;
-            --outline: #49445A;
-            --green: #7DD3A0;
-            --rose: #F0A8B8;
-            --cyan: #8DD3E0;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        /* Keep anchored sections clear of the fixed nav */
-        [id] {
-            scroll-margin-top: 80px;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-            color: var(--text);
-            background-color: var(--bg);
-            overflow-x: hidden;
-        }
-
-        h1, h2, h3, .serif {
-            font-family: 'Fraunces', Georgia, serif;
-        }
-
-        /* Accessibility: visible focus styles for keyboard navigation */
-        :focus-visible {
-            outline: 3px solid var(--primary);
-            outline-offset: 3px;
-            border-radius: 4px;
-        }
-
-        ::selection {
-            background: var(--primary-container);
-            color: var(--on-primary-container);
-        }
-
-        /* ── Navigation ── */
-        nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            padding: 0 24px;
-            transition: background 0.3s, box-shadow 0.3s, border-color 0.3s;
-            border-bottom: 1px solid transparent;
-        }
-
-        nav.scrolled {
-            background: rgba(20, 17, 31, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom-color: var(--outline);
-        }
-
-        .nav-inner {
-            max-width: 1100px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 64px;
-        }
-
-        .nav-logo {
-            font-family: 'Fraunces', Georgia, serif;
-            font-weight: 600;
-            font-size: 1.25rem;
-            color: var(--primary);
-            text-decoration: none;
-            letter-spacing: -0.3px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-logo-icon {
-            font-size: 1.4rem;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 32px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            align-items: center;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-
-        .nav-links a:hover {
-            color: var(--primary);
-        }
-
-        .nav-cta {
-            background: var(--primary);
-            color: var(--on-primary) !important;
-            padding: 8px 18px;
-            border-radius: 99px;
-            font-weight: 600 !important;
-        }
-
-        .nav-cta:hover {
-            background: var(--on-primary-container);
-        }
-
-        .hamburger {
-            display: none;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 8px;
-            color: var(--text);
-        }
-
-        .hamburger svg {
-            display: block;
-        }
-
-        .mobile-menu {
-            display: none;
-            position: fixed;
-            top: 64px;
-            left: 0;
-            right: 0;
-            background: rgba(20, 17, 31, 0.97);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--outline);
-            padding: 16px 24px;
-            z-index: 999;
-        }
-
-        .mobile-menu.open {
-            display: block;
-            animation: slideDown 0.25s ease-out;
-        }
-
-        .mobile-menu a {
-            display: block;
-            padding: 12px 0;
-            text-decoration: none;
-            color: var(--text);
-            font-weight: 500;
-            font-size: 1rem;
-            border-bottom: 1px solid var(--surface-high);
-        }
-
-        .mobile-menu a:last-child {
-            border-bottom: none;
-        }
-
-        .mobile-menu a:hover {
-            color: var(--primary);
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── Layout ── */
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* ── Hero ── */
-        header {
-            position: relative;
-            padding: 140px 0 90px;
-            background:
-                radial-gradient(ellipse 80% 55% at 70% 10%, rgba(73, 57, 122, 0.45) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 45% at 15% 85%, rgba(90, 67, 26, 0.25) 0%, transparent 65%),
-                var(--bg);
-            overflow: hidden;
-        }
-
-        /* Decorative floating orbs */
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(70px);
-            pointer-events: none;
-        }
-
-        .orb-1 {
-            width: 420px;
-            height: 420px;
-            background: rgba(101, 80, 164, 0.35);
-            top: -120px;
-            right: -100px;
-            animation: float 9s ease-in-out infinite;
-        }
-
-        .orb-2 {
-            width: 320px;
-            height: 320px;
-            background: rgba(73, 57, 122, 0.4);
-            bottom: -100px;
-            left: -80px;
-            animation: float 11s ease-in-out infinite reverse;
-        }
-
-        .orb-3 {
-            width: 180px;
-            height: 180px;
-            background: rgba(233, 193, 108, 0.14);
-            top: 25%;
-            left: 42%;
-            animation: float 13s ease-in-out infinite 2s;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(20px, -20px) scale(1.05); }
-            66% { transform: translate(-10px, 15px) scale(0.95); }
-        }
-
-        /* Twinkling sparkles */
-        .sparkle {
-            position: absolute;
-            color: var(--gold);
-            pointer-events: none;
-            animation: twinkle 4s ease-in-out infinite;
-            font-size: 0.9rem;
-            opacity: 0.6;
-        }
-
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.15; transform: scale(0.8); }
-            50% { opacity: 0.75; transform: scale(1.1); }
-        }
-
-        .hero-grid {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 48px;
-            align-items: center;
-        }
-
-        .badge {
-            display: inline-block;
-            background: var(--gold-container);
-            color: var(--on-gold-container);
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            padding: 6px 16px;
-            border-radius: 99px;
-            margin-bottom: 24px;
-            border: 1px solid rgba(233, 193, 108, 0.3);
-            animation: fadeInUp 0.6s ease-out both;
-        }
-
-        h1 {
-            font-size: 3.8rem;
-            margin: 0 0 16px;
-            color: var(--text);
-            letter-spacing: -1px;
-            line-height: 1.05;
-            font-weight: 600;
-            animation: fadeInUp 0.6s ease-out 0.1s both;
-        }
-
-        h1 .magic-word {
-            color: var(--primary);
-            font-style: italic;
-        }
-
-        .subtitle {
-            font-size: 1.25rem;
-            color: var(--text-muted);
-            margin: 0 0 12px;
-            font-weight: 400;
-            animation: fadeInUp 0.6s ease-out 0.2s both;
-        }
-
-        .hero-desc {
-            font-size: 1rem;
-            color: var(--text-faint);
-            margin: 0 0 36px;
-            max-width: 480px;
-            animation: fadeInUp 0.6s ease-out 0.3s both;
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .hero-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-            animation: fadeInUp 0.6s ease-out 0.4s both;
-        }
-
-        .btn {
-            display: inline-block;
-            background-color: var(--primary);
-            color: var(--on-primary);
-            padding: 14px 32px;
-            border-radius: 99px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 1rem;
-            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 20px rgba(205, 188, 245, 0.25);
-        }
-
-        .btn:hover {
-            background-color: var(--on-primary-container);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 28px rgba(205, 188, 245, 0.35);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .btn-ghost {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.95rem;
-            padding: 14px 20px;
-            border-radius: 99px;
-            transition: color 0.2s, background 0.2s;
-        }
-
-        .btn-ghost:hover {
-            color: var(--primary);
-            background: rgba(205, 188, 245, 0.08);
-        }
-
-        .btn-ghost svg {
-            transition: transform 0.2s;
-        }
-
-        .btn-ghost:hover svg {
-            transform: translateX(2px);
-        }
-
-        /* ── Phone Mockup (mirrors the app's Home screen) ── */
-        .phone-wrap {
-            display: flex;
-            justify-content: center;
-            animation: fadeInUp 0.7s ease-out 0.35s both;
-        }
-
-        .phone {
-            width: 290px;
-            background: var(--surface-lowest);
-            border: 3px solid var(--surface-highest);
-            border-radius: 36px;
-            padding: 14px 12px;
-            box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.55),
-                0 0 80px rgba(101, 80, 164, 0.25);
-            font-size: 0.72rem;
-        }
-
-        .phone-notch {
-            width: 74px;
-            height: 8px;
-            background: var(--surface-highest);
-            border-radius: 99px;
-            margin: 0 auto 14px;
-        }
-
-        .phone-status {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            padding: 0 4px;
-        }
-
-        .phone-status-chip {
-            font-weight: 700;
-            color: var(--primary);
-            font-size: 0.78rem;
-        }
-
-        .phone-streak {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: var(--gold-container);
-            color: var(--on-gold-container);
-            font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 99px;
-            font-size: 0.66rem;
-        }
-
-        .phone-card {
-            background: var(--surface);
-            border: 1px solid var(--surface-high);
-            border-radius: 16px;
-            padding: 12px;
-            margin-bottom: 10px;
-        }
-
-        .phone-card-title {
-            font-weight: 700;
-            color: var(--text);
-            margin-bottom: 8px;
-            font-size: 0.72rem;
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-        .phone-ench-name {
-            font-weight: 600;
-            color: var(--text);
-        }
-
-
-        .phone-ench-mode {
-            color: var(--text-faint);
-            font-size: 0.62rem;
-        }
-
-
-
-        .phone-nav {
-            display: flex;
-            justify-content: space-around;
-            background: var(--surface-low);
-            border-radius: 16px;
-            padding: 8px 4px;
-        }
-
-        .phone-nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            color: var(--text-faint);
-            font-size: 0.6rem;
-            font-weight: 600;
-        }
-
-        .phone-nav-item.active {
-            color: var(--primary);
-        }
-
-        .phone-nav-icon {
-            font-size: 0.95rem;
-        }
-
-        /* ── Trust Banner ── */
-        .trust-banner {
-            background: var(--surface-lowest);
-            border-top: 1px solid var(--outline);
-            border-bottom: 1px solid var(--outline);
-            padding: 22px 0;
-        }
-
-        .trust-items {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 40px;
-            flex-wrap: wrap;
-        }
-
-        .trust-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .trust-icon {
-            font-size: 1.1rem;
-        }
-
-        /* ── Section headers ── */
-        .section-header {
-            text-align: center;
-            margin-bottom: 56px;
-        }
-
-        .eyebrow {
-            display: inline-block;
-            color: var(--gold);
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .section-header h2 {
-            font-size: 2.3rem;
-            color: var(--text);
-            margin: 0 0 10px;
-            letter-spacing: -0.5px;
-            font-weight: 600;
-        }
-
-        .section-header p {
-            color: var(--text-faint);
-            margin: 0 auto;
-            font-size: 1.05rem;
-            max-width: 560px;
-        }
-
-        /* ── How It Works ── */
-        .how-section {
-            padding: 90px 0 70px;
-        }
-
-
-
-
-
-
-
-
-        /* ── Hero phone: Well tab ── */
-        .phone { text-align: left; }
-        .phone-well-top { display: flex; align-items: baseline; justify-content: space-between; }
-        .phone-well-num { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; font-weight: 600; color: var(--text); line-height: 1; }
-        .phone-well-num small { font-family: 'Inter', sans-serif; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
-        .phone-well-of { color: var(--text-faint); font-weight: 600; }
-        .phone-well-bar { height: 8px; border-radius: 99px; background: var(--surface-highest); margin: 10px 0 8px; overflow: hidden; }
-        .phone-well-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--primary)); }
-        .phone-well-meta { color: var(--text-faint); font-size: 0.64rem; }
-        .phone-pour { margin-top: 10px; text-align: center; padding: 7px; border-radius: 99px; border: 1px solid var(--gold-container); color: var(--gold); font-weight: 700; font-size: 0.68rem; }
-        .phone-pact { display: flex; align-items: center; gap: 8px; }
-        .phone-pact-text { flex: 1; line-height: 1.35; }
-        .phone-pact-end { font-size: 0.62rem; font-weight: 700; color: var(--on-primary-container); background: var(--primary-container); padding: 4px 9px; border-radius: 99px; }
-        .phone-app-dot { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #14111F; font-weight: 800; font-size: 0.72rem; flex-shrink: 0; }
-        .phone-app-dot.big { width: 48px; height: 48px; border-radius: 14px; font-size: 1.2rem; }
-        .phone-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-        .phone-app { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); font-size: 0.6rem; font-weight: 600; }
-
-        /* ── How it works: showcase rows ── */
-        .show-row {
-            display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
-            gap: 72px;
-            align-items: center;
-            margin-bottom: 96px;
-        }
-        .show-row:last-child { margin-bottom: 0; }
-        .show-row.flip .vig { order: -1; }
-        .show-num {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 12px;
-        }
-        .show-copy h3 {
-            font-size: clamp(1.5rem, 2.6vw, 2rem);
-            line-height: 1.2;
-            margin: 0 0 14px;
-            color: var(--text);
-            font-weight: 600;
-            letter-spacing: -0.01em;
-        }
-        .show-copy > p { color: var(--text-muted); font-size: 1rem; line-height: 1.65; margin: 0 0 18px; }
-        .show-copy strong { color: var(--text); font-weight: 600; }
-        .show-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-        .show-points li { display: flex; gap: 10px; align-items: baseline; color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
-        .show-points li::before { content: '✦'; color: var(--gold); font-size: 0.7rem; flex-shrink: 0; }
-
-        .vig {
-            position: relative;
-            border-radius: 28px;
-            padding: 36px;
-            background:
-                radial-gradient(circle at 30% 0%, rgba(101, 80, 164, 0.35), transparent 60%),
-                radial-gradient(circle at 90% 100%, rgba(233, 193, 108, 0.12), transparent 55%),
-                var(--surface-low);
-            border: 1px solid var(--surface-high);
-            display: flex;
-            justify-content: center;
-        }
-        .vig > div {
-            width: 100%;
-            max-width: 320px;
-            background: var(--surface-lowest);
-            border: 1px solid var(--surface-highest);
-            border-radius: 22px;
-            padding: 22px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-        }
-
-        .vig-pact { text-align: center; }
-        .vig-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; color: var(--text); font-weight: 600; margin: 12px 0 4px; }
-        .vig-sub { color: var(--text-faint); font-size: 0.78rem; }
-        .vig-ring {
-            width: 54px; height: 54px; margin: 16px auto 12px; border-radius: 50%;
-            background: conic-gradient(var(--primary) 0 66%, var(--surface-highest) 66% 100%);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .vig-ring span { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-lowest); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--primary); }
-        .vig-chips { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; }
-        .vig-chips span { min-width: 38px; padding: 7px 0; border-radius: 99px; border: 1px solid var(--outline); color: var(--text-faint); font-weight: 700; font-size: 0.82rem; opacity: 0.55; }
-        .vig-sub-btn { margin-top: 16px; padding: 10px; border-radius: 99px; background: rgba(125, 211, 160, 0.12); color: var(--green); font-weight: 700; font-size: 0.85rem; }
-
-        .vig-talisman { display: flex; flex-direction: column; align-items: center; gap: 22px; }
-        .vig-nfc { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; }
-        .vig-tag { width: 64px; height: 64px; border-radius: 50%; background: var(--gold-container); color: var(--on-gold-container); display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
-        .vig-tag svg { width: 32px; height: 32px; }
-        .vig-wave { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; animation: nfcPulse 2.4s ease-out infinite; }
-        .vig-wave.w2 { animation-delay: 0.8s; }
-        .vig-wave.w3 { animation-delay: 1.6s; }
-        @keyframes nfcPulse { 0% { transform: scale(0.5); opacity: 0.7; } 100% { transform: scale(1.1); opacity: 0; } }
-        .vig-session { width: 100%; background: var(--primary-container); border-radius: 16px; padding: 14px 16px; color: var(--on-primary-container); }
-        .vig-session-top { font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .vig-dotlive { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-        .vig-timer { font-family: 'Fraunces', Georgia, serif; font-size: 2.1rem; font-weight: 600; margin: 4px 0; font-variant-numeric: tabular-nums; }
-        .vig-session-meta { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.85; }
-        .vig-bound { font-weight: 700; }
-
-        .vig-ledger-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; color: var(--text-faint); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
-        .vig-total { font-family: 'Fraunces', Georgia, serif; font-size: 1.5rem; color: var(--gold); text-transform: none; letter-spacing: 0; }
-        .vig-today { color: var(--text-faint); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin: 10px 0 2px; }
-        .vig-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--surface-high); font-size: 0.85rem; color: var(--text-muted); }
-        .vig-line .plus { color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; }
-        .vig-line .minus { color: var(--rose); font-weight: 700; font-variant-numeric: tabular-nums; }
-
-        /* ── Feature icons ── */
-        .feature-icon-wrap svg { width: 26px; height: 26px; }
-        .feature-icon-wrap { color: var(--text-muted); }
-        .feature-icon-wrap.gold { color: var(--on-gold-container); }
-        .feature-icon-wrap.violet { color: var(--on-primary-container); }
-
-        /* ── Privacy points ── */
-        .privacy-points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-        .privacy-point { padding: 22px; border-radius: 18px; background: var(--surface-low); border: 1px solid var(--surface-high); }
-        .privacy-point h3 { margin: 0 0 6px; font-size: 1rem; color: var(--text); font-weight: 600; }
-        .privacy-point p { margin: 0; font-size: 0.86rem; color: var(--text-faint); line-height: 1.55; }
-        .privacy-more { text-align: center; margin: 28px 0 0; }
-        .privacy-more a { color: var(--primary); font-weight: 600; text-decoration: none; }
-        .privacy-more a:hover { text-decoration: underline; }
-        .footer-tag { margin: 4px 0 0; font-size: 0.82rem; color: var(--text-faint); }
-
-        /* ── Features Grid ── */
-        .features-section {
-            padding: 70px 0 90px;
-        }
-
-        .features {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
-        }
-
-        .feature-card {
-            background: var(--surface-low);
-            padding: 28px 22px;
-            border-radius: 18px;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            border: 1px solid var(--surface-high);
-            position: relative;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-            border-color: var(--primary-container);
-        }
-
-        .feature-icon-wrap {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 14px;
-            font-size: 1.5rem;
-            background: var(--surface-high);
-        }
-
-        .feature-icon-wrap.gold { background: var(--gold-container); }
-        .feature-icon-wrap.violet { background: var(--primary-container); }
-
-        .feature-card h3 {
-            font-size: 1.05rem;
-            margin: 0 0 6px;
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        .feature-card p {
-            font-size: 0.87rem;
-            margin: 0;
-            color: var(--text-faint);
-            line-height: 1.55;
-        }
-
-        .feature-card .card-link {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .feature-card .card-link:hover {
-            text-decoration: underline;
-        }
-
-        /* ── Deeper Magic strip ── */
-        .deeper-magic {
-            margin-top: 40px;
-            background: var(--surface-low);
-            border: 1px solid var(--surface-high);
-            border-radius: 20px;
-            padding: 28px 32px;
-        }
-
-        .deeper-magic h3 {
-            margin: 0 0 16px;
-            font-size: 1.1rem;
-            color: var(--gold);
-            font-weight: 600;
-        }
-
-        .deeper-list {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px 32px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .deeper-list li {
-            display: flex;
-            gap: 10px;
-            align-items: baseline;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .deeper-list li::before {
-            content: '✦';
-            color: var(--gold);
-            font-size: 0.7rem;
-            flex-shrink: 0;
-        }
-
-        .deeper-list strong {
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        /* ── Mana ── */
-        .mana-section {
-            padding: 90px 0;
-            background: var(--surface-lowest);
-        }
-
-        .mana-grid {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr;
-            gap: 18px;
-            align-items: start;
-        }
-
-        .mana-card {
-            background: var(--surface-low);
-            border: 1px solid var(--surface-high);
-            border-radius: 18px;
-            padding: 24px 24px 12px;
-        }
-
-        .mana-card h3 {
-            margin: 0 0 8px;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--gold);
-            font-weight: 700;
-        }
-
-        .mana-card table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-        }
-
-        .mana-card td {
-            padding: 11px 0;
-            border-bottom: 1px solid var(--surface-high);
-            color: var(--text-muted);
-            vertical-align: top;
-        }
-
-        .mana-card td:last-child {
-            text-align: right;
-            padding-left: 16px;
-            color: var(--primary);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .mana-card tr:last-child td {
-            border-bottom: none;
-        }
-
-        .mana-card td strong {
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        .mana-note {
-            font-size: 0.85rem;
-            color: var(--text-faint);
-            margin: 12px 0;
-            line-height: 1.55;
-        }
-
-        /* ── Warden Mode ── */
-        .warden-section {
-            padding: 90px 0;
-            background:
-                radial-gradient(ellipse 60% 50% at 50% 100%, rgba(73, 57, 122, 0.25) 0%, transparent 65%),
-                var(--bg);
-        }
-
-        .warden-grid {
-            display: grid;
-            grid-template-columns: 1.08fr 0.92fr;
-            gap: 44px;
-            align-items: center;
-        }
-
-        /* Let the terminal's <pre> scroll instead of widening the grid track */
-        .warden-grid > * {
-            min-width: 0;
-        }
-
-        .warden-pillars {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .warden-pillars li {
-            display: flex;
-            gap: 16px;
-            align-items: flex-start;
-            background: var(--surface-low);
-            border: 1px solid var(--surface-high);
-            border-radius: 18px;
-            padding: 20px 22px;
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
-
-        .warden-pillars li:hover {
-            transform: translateY(-3px);
-            border-color: var(--primary-container);
-        }
-
-        .warden-pillar-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: var(--surface-high);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            flex-shrink: 0;
-        }
-
-        .warden-pillars h3 {
-            margin: 0 0 4px;
-            font-size: 1.05rem;
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        .warden-pillars p {
-            margin: 0;
-            font-size: 0.88rem;
-            color: var(--text-faint);
-            line-height: 1.55;
-        }
-
-        .warden-pillars strong {
-            color: var(--text-muted);
-        }
-
-        .warden-cta {
-            margin-top: 26px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .terminal {
-            background: var(--surface-lowest);
-            border: 1px solid var(--surface-high);
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.45),
-                0 0 60px rgba(101, 80, 164, 0.18);
-        }
-
-        .terminal-bar {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 12px 16px;
-            background: var(--surface-low);
-            border-bottom: 1px solid var(--surface-high);
-        }
-
-        .terminal-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-        }
-
-        .terminal-dot:nth-child(1) { background: var(--rose); }
-        .terminal-dot:nth-child(2) { background: var(--gold); }
-        .terminal-dot:nth-child(3) { background: var(--green); }
-
-        .terminal-title {
-            margin-left: 8px;
-            color: var(--text-faint);
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-        }
-
-        .terminal-body {
-            padding: 20px 22px;
-            font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospace;
-            font-size: 0.8rem;
-            line-height: 1.75;
-            color: var(--text-muted);
-            white-space: pre;
-            overflow-x: auto;
-        }
-
-        .t-prompt { color: var(--gold); font-weight: 700; }
-        .t-success { color: var(--green); font-weight: 700; }
-        .t-comment { color: var(--text-faint); }
-
-        .warden-caption {
-            margin: 16px 4px 0;
-            font-size: 0.85rem;
-            color: var(--text-faint);
-            text-align: center;
-            line-height: 1.6;
-        }
-
-        .warden-caption code {
-            font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospace;
-            background: var(--surface-high);
-            padding: 1px 6px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .warden-caption strong {
-            color: var(--text-muted);
-        }
-
-        /* Scroll reveal */
-        .reveal {
-            opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-        }
-
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Staggered children */
-        .stagger > .reveal:nth-child(1) { transition-delay: 0s; }
-        .stagger > .reveal:nth-child(2) { transition-delay: 0.06s; }
-        .stagger > .reveal:nth-child(3) { transition-delay: 0.12s; }
-        .stagger > .reveal:nth-child(4) { transition-delay: 0.18s; }
-        .stagger > .reveal:nth-child(5) { transition-delay: 0.24s; }
-        .stagger > .reveal:nth-child(6) { transition-delay: 0.30s; }
-        .stagger > .reveal:nth-child(7) { transition-delay: 0.36s; }
-        .stagger > .reveal:nth-child(8) { transition-delay: 0.42s; }
-        .stagger > .reveal:nth-child(9) { transition-delay: 0.48s; }
-        .stagger > .reveal:nth-child(10) { transition-delay: 0.54s; }
-
-        /* ── Beta Section ── */
-        .beta-section {
-            padding: 90px 0;
-            background:
-                radial-gradient(ellipse 70% 60% at 50% 0%, rgba(73, 57, 122, 0.35) 0%, transparent 65%),
-                var(--surface-lowest);
-            border-top: 1px solid var(--outline);
-            border-bottom: 1px solid var(--outline);
-        }
-
-        .beta-steps {
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 0;
-            align-items: stretch;
-            max-width: 780px;
-            margin: 0 auto;
-        }
-
-        .beta-step {
-            background: var(--surface);
-            border-radius: 20px;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            transition: transform 0.3s ease, border-color 0.3s ease;
-            border: 1px solid var(--surface-high);
-        }
-
-        .beta-step:hover {
-            transform: translateY(-3px);
-            border-color: var(--primary-container);
-        }
-
-        .beta-connector {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 12px;
-            color: var(--outline);
-        }
-
-        .beta-connector svg {
-            width: 32px;
-            height: 32px;
-        }
-
-        .step-number {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            background: var(--primary-container);
-            color: var(--on-primary-container);
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 1rem;
-            flex-shrink: 0;
-            font-family: 'Fraunces', Georgia, serif;
-        }
-
-        .beta-step h3 {
-            font-size: 1.15rem;
-            margin: 0;
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        .beta-step p {
-            font-size: 0.9rem;
-            color: var(--text-faint);
-            margin: 0;
-            line-height: 1.55;
-        }
-
-        .beta-step-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: auto;
-            padding-top: 8px;
-        }
-
-        .beta-step-actions .btn {
-            text-align: center;
-            padding: 12px 20px;
-            font-size: 0.9rem;
-        }
-
-        .btn-outline {
-            display: inline-block;
-            border: 2px solid var(--primary);
-            color: var(--primary);
-            padding: 11px 20px;
-            border-radius: 99px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-align: center;
-            transition: background 0.2s, color 0.2s, transform 0.2s;
-        }
-
-        .btn-outline:hover {
-            background: var(--primary);
-            color: var(--on-primary);
-            transform: translateY(-1px);
-        }
-
-        
-
-
-
-        /* ── Privacy Section ── */
-        .privacy-section {
-            background-color: var(--surface-lowest);
-            color: var(--text-muted);
-            padding: 90px 0;
-            font-size: 0.92rem;
-            border-top: 1px solid var(--outline);
-        }
-
-
-
-
-
-
-
-
-
-        /* ── Footer ── */
-        footer {
-            background: var(--bg);
-            color: var(--text-faint);
-            padding: 40px 24px 28px;
-            font-size: 0.85rem;
-            border-top: 1px solid var(--outline);
-        }
-
-        .footer-inner {
-            max-width: 1100px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .footer-brand {
-            font-family: 'Fraunces', Georgia, serif;
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--text-muted);
-        }
-
-        .footer-links {
-            display: flex;
-            gap: 24px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        footer a {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        footer a:hover {
-            color: var(--primary);
-        }
-
-        .footer-bottom {
-            max-width: 1100px;
-            margin: 20px auto 0;
-            padding-top: 20px;
-            border-top: 1px solid var(--surface-high);
-            text-align: center;
-            font-size: 0.8rem;
-            color: var(--text-faint);
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 960px) {
-            .hero-grid {
-                grid-template-columns: 1fr;
-                text-align: center;
-                gap: 56px;
-            }
-
-            .hero-desc {
-                margin-left: auto;
-                margin-right: auto;
-            }
-
-            .hero-actions {
-                justify-content: center;
-            }
-
-            .features {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-
-            .mana-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .show-row {
-                grid-template-columns: 1fr;
-                gap: 32px;
-                margin-bottom: 72px;
-                text-align: left;
-            }
-
-            .show-row.flip .vig {
-                order: 0;
-            }
-
-            .privacy-points {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .warden-grid {
-                grid-template-columns: 1fr;
-                gap: 40px;
-            }
-
-            .warden-demo {
-                width: 100%;
-                max-width: 480px;
-                margin: 0 auto;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-
-            .hamburger {
-                display: block;
-            }
-
-            header {
-                padding: 110px 0 64px;
-            }
-
-            h1 {
-                font-size: 2.7rem;
-            }
-
-            .subtitle {
-                font-size: 1.15rem;
-            }
-
-            .section-header h2 {
-                font-size: 1.8rem;
-            }
-
-            .features {
-                grid-template-columns: 1fr 1fr;
-                gap: 14px;
-            }
-
-            .feature-card {
-                padding: 22px 18px;
-            }
-
-            .feature-icon-wrap {
-                width: 46px;
-                height: 46px;
-                font-size: 1.35rem;
-            }
-
-            .deeper-list {
-                grid-template-columns: 1fr;
-            }
-
-            .beta-steps {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-
-            .beta-connector {
-                display: none;
-            }
-
-
-            .orb-1 { width: 260px; height: 260px; }
-            .orb-2 { width: 200px; height: 200px; }
-            .orb-3 { display: none; }
-
-            .trust-items {
-                gap: 20px;
-            }
-
-            .footer-inner {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .footer-links {
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 480px) {
-            header {
-                padding: 100px 0 48px;
-            }
-
-            h1 {
-                font-size: 2.3rem;
-                letter-spacing: -0.5px;
-            }
-
-            .subtitle {
-                font-size: 1.05rem;
-            }
-
-            .hero-desc {
-                font-size: 0.95rem;
-            }
-
-            .hero-actions {
-                flex-direction: column;
-            }
-
-            .btn {
-                padding: 14px 28px;
-                font-size: 0.95rem;
-                width: 100%;
-                text-align: center;
-            }
-
-            .btn-ghost {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .phone {
-                width: 260px;
-            }
-
-            .features {
-                grid-template-columns: 1fr;
-            }
-
-            .how-section {
-                padding: 56px 0 40px;
-            }
-
-            .features-section {
-                padding: 40px 0 56px;
-            }
-
-            .beta-section {
-                padding: 56px 0;
-            }
-
-            .warden-section {
-                padding: 56px 0;
-            }
-
-            .mana-section {
-                padding: 56px 0;
-            }
-
-            .mana-card {
-                padding: 20px 18px 8px;
-            }
-
-            .terminal-body {
-                font-size: 0.68rem;
-                padding: 16px;
-                white-space: pre-wrap;
-                word-break: break-all;
-            }
-
-            .vig {
-                padding: 20px;
-                border-radius: 22px;
-            }
-
-            .privacy-points {
-                grid-template-columns: 1fr;
-            }
-
-            .features {
-                grid-template-columns: 1fr;
-            }
-
-            .beta-step {
-                padding: 24px;
-            }
-
-            .privacy-section {
-                padding: 56px 0;
-            }
-
-            .deeper-magic {
-                padding: 22px;
-            }
-
-            .trust-items {
-                gap: 14px;
-            }
-
-            .trust-item {
-                font-size: 0.82rem;
-            }
-        }
-
-        /* Reduce motion for users who prefer it */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
-            }
-
-            html {
-                scroll-behavior: auto;
-            }
-
-            .reveal {
-                opacity: 1;
-                transform: none;
-            }
-        }
-    </style>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="assets/site.js"></script>
 </head>
-<body>
-
-    <!-- Navigation -->
-    <nav id="navbar">
-        <div class="nav-inner">
-            <a href="#" class="nav-logo">
-                <span class="nav-logo-icon" aria-hidden="true">🔮</span>
-                Focus Pocus
-            </a>
-            <ul class="nav-links">
-                <li><a href="#how">How It Works</a></li>
-                <li><a href="#features">Features</a></li>
-                <li><a href="#mana">Mana</a></li>
-                <li><a href="#warden">Warden Mode</a></li>
-                <li><a href="#privacy">Privacy</a></li>
-                <li><a href="#beta" class="nav-cta">Join the Beta</a></li>
-            </ul>
-            <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <line x1="3" y1="6" x2="21" y2="6"/>
-                    <line x1="3" y1="12" x2="21" y2="12"/>
-                    <line x1="3" y1="18" x2="21" y2="18"/>
-                </svg>
+<body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
+        <div class="container nav-inner">
+            <a href="#top" class="nav-logo"><img src="assets/logo.png" alt="" width="34" height="34">Focus Pocus</a>
+            <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
             </button>
-        </div>
-        <div class="mobile-menu" id="mobileMenu">
-            <a href="#how">How It Works</a>
-            <a href="#features">Features</a>
-            <a href="#mana">Mana</a>
-            <a href="#warden">Warden Mode</a>
-            <a href="#privacy">Privacy</a>
-            <a href="#beta">Join the Beta</a>
+            <div class="nav-links" id="nav-links">
+                <a href="#how">How it works</a>
+                <a href="#themes">Themes</a>
+                <a href="#features">Features</a>
+                <a href="strict-mode.html">Strict mode</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#beta" class="nav-cta">Join the beta</a>
+            </div>
         </div>
     </nav>
 
-    <header>
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
-        <span class="sparkle" style="top: 18%; left: 8%;" aria-hidden="true">✦</span>
-        <span class="sparkle" style="top: 30%; left: 46%; animation-delay: 1.2s;" aria-hidden="true">✦</span>
-        <span class="sparkle" style="top: 70%; left: 15%; animation-delay: 2.1s;" aria-hidden="true">✦</span>
-        <span class="sparkle" style="top: 15%; right: 12%; animation-delay: 0.6s;" aria-hidden="true">✦</span>
-        <span class="sparkle" style="top: 62%; right: 6%; animation-delay: 2.8s;" aria-hidden="true">✦</span>
-        <div class="container hero-grid">
-            <div class="hero-content">
-                <div class="badge">Now in Closed Beta</div>
-                <h1>Cast a spell on your <span class="magic-word">distractions</span></h1>
-                <p class="subtitle">Focus Pocus — magic for your attention span.</p>
-                <p class="hero-desc">The free, privacy-first app blocker for Android. Your worst apps stay closed until you make a pact, paid from one slowly refilling <strong>Mana Well</strong>. For deep work, cast a focus session by hand, on a schedule, or with a tap of an NFC talisman — and earn mana for every minute.</p>
-                <div class="hero-actions">
-                    <a href="#beta" class="btn">Join the Closed Beta</a>
-                    <a href="#how" class="btn-ghost">
-                        See how it works
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M6 12l4-4-4-4"/>
-                        </svg>
-                    </a>
+    <main id="main">
+        <header class="hero">
+            <div class="container grid">
+                <div>
+                    <h1>Choose how long, before the app opens</h1>
+                    <p>Focus Pocus is a free Android app that puts your most distracting apps on one shared <strong>time bank</strong>. Each time you open one, you decide how many minutes it gets. When you need real quiet, a focus session blocks them all.</p>
+                    <div class="actions">
+                        <a href="#beta" class="btn">Join the beta</a>
+                        <a href="#how" class="btn outline">See how it works</a>
+                    </div>
+                    <p class="fineprint">No ads, no subscription, no account. Open source. Android 10 or later.</p>
                 </div>
-            </div>
-            <div class="phone-wrap" aria-hidden="true">
-                <div class="phone">
-                    <div class="phone-notch"></div>
-                    <div class="phone-status">
-                        <span class="phone-status-chip">Mana Well</span>
-                        <span class="phone-streak">✦ 340 mana</span>
-                    </div>
-                    <div class="phone-card phone-well">
-                        <div class="phone-well-top">
-                            <span class="phone-well-num">18<small> min</small></span>
-                            <span class="phone-well-of">of 30</span>
+                <div class="phone" role="img" aria-label="The app’s Home screen: 18 of 30 minutes left in the time bank, and a list of limited apps with Open and Close buttons">
+                    <div aria-hidden="true">
+                        <div class="phone-bar"><span>Home</span><span class="points-chip">340 points</span></div>
+                        <div class="card center">
+                            <div class="ring"><div><b>18</b><span>of 30 min left</span></div></div>
+                            <div class="small">+1 min every 20 min, full in 4 hours</div>
+                            <div class="small" style="margin-bottom: 10px">17 min used today</div>
+                            <span class="pill">Add 5 min for 75 points</span>
                         </div>
-                        <div class="phone-well-bar"><span style="width: 60%"></span></div>
-                        <div class="phone-well-meta">
-                            <span>Full in 4 h · +1 min every 20</span>
+                        <div class="card">
+                            <div class="app-row"><span class="app-dot">V</span><div>Videos<br><span class="small">Open, 4:12 left</span></div><span class="pill">Close</span></div>
+                            <div class="app-row"><span class="app-dot">F</span><div>Feed<br><span class="small">Opened 3 times today</span></div><span class="pill solid">Open</span></div>
+                            <div class="app-row"><span class="app-dot">N</span><div>News<br><span class="small">Opened 1 time today</span></div><span class="pill solid">Open</span></div>
                         </div>
-                        <div class="phone-pour">Pour 5 min · 75 ✦</div>
-                    </div>
-                    <div class="phone-card phone-pact">
-                        <span class="phone-app-dot" style="background: #E07A8F">V</span>
-                        <span class="phone-pact-text">
-                            <span class="phone-ench-name">Videos</span><br>
-                            <span class="phone-ench-mode">Pact · 4:12 left</span>
-                        </span>
-                        <span class="phone-pact-end">End pact</span>
-                    </div>
-                    <div class="phone-card">
-                        <div class="phone-card-title">Request time</div>
-                        <div class="phone-apps">
-                            <span class="phone-app"><span class="phone-app-dot" style="background: #7FA7E8">F</span>Feed</span>
-                            <span class="phone-app"><span class="phone-app-dot" style="background: #E07A8F">V</span>Videos</span>
-                            <span class="phone-app"><span class="phone-app-dot" style="background: #E9A06C">R</span>Forum</span>
-                            <span class="phone-app"><span class="phone-app-dot" style="background: #7DD3A0">N</span>News</span>
+                        <div class="card">
+                            <div>Movement goal</div>
+                            <div class="small">4,200 of 6,000 steps, or 0 of 20 workout min</div>
+                            <div class="bar"><i style="width: 70%"></i></div>
                         </div>
-                    </div>
-                    <div class="phone-nav">
-                        <span class="phone-nav-item active"><span class="phone-nav-icon">💧</span>Well</span>
-                        <span class="phone-nav-item"><span class="phone-nav-icon">🔮</span>Focus</span>
-                        <span class="phone-nav-item"><span class="phone-nav-icon">📖</span>Spellbook</span>
-                        <span class="phone-nav-item"><span class="phone-nav-icon">📊</span>Insights</span>
+                        <div class="tabs"><span class="on">Home</span><span>Focus</span><span>Rules</span><span>Insights</span></div>
                     </div>
                 </div>
             </div>
-        </div>
-    </header>
+        </header>
 
-    <!-- Trust Banner -->
-    <div class="trust-banner">
-        <div class="trust-items">
-            <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">💸</span>
-                100% Free
-            </div>
-            <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">🔒</span>
-                Privacy-First
-            </div>
-            <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">🚫</span>
-                No Ads
-            </div>
-            <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">📖</span>
-                Open Source
-            </div>
-            <div class="trust-item">
-                <span class="trust-icon" aria-hidden="true">📴</span>
-                Works Offline
-            </div>
-        </div>
-    </div>
-
-    <main>
-        <!-- How It Works -->
-        <section class="how-section" id="how">
+        <section class="band" id="how">
             <div class="container">
-                <div class="section-header reveal">
-                    <span class="eyebrow">The Ritual</span>
-                    <h2>How the magic works</h2>
-                    <p>Three parts, one loop: a limit that is always on, sessions for deep focus, and a reward for doing the work.</p>
+                <div class="section-head">
+                    <h2>How it works</h2>
+                    <p>A limit that is always on, sessions for when you need to concentrate, and points that buy extra time.</p>
                 </div>
-                <div class="show-row reveal">
-                    <div class="show-copy">
-                        <span class="show-num">01 · The Mana Well</span>
-                        <h3>Your worst apps stay closed — until you make a pact</h3>
-                        <p>Put your distractions behind the Well. Opening one offers a pact of 2, 5, 10, 15 or 30 minutes, after a three-second pause muscle memory can't answer. Every Well app draws from the <strong>same pool</strong>, so hopping to the next app spends the same time.</p>
-                        <ul class="show-points">
-                            <li><span>Holds 30 minutes and refills one minute every 20 by default — no midnight reset to binge against</span></li>
-                            <li><span>When a pact runs out, the app simply closes; <strong>End pact</strong> pours the rest back</span></li>
-                            <li><span>Loosening anything waits 24 hours. Tightening is instant</span></li>
+
+                <div class="part">
+                    <div>
+                        <h3>The time bank</h3>
+                        <p>Put your worst distractions on the limited list. They stay closed until you ask for 2, 5, 10, 15 or 30 minutes, after a three-second pause so muscle memory can’t answer for you. Every limited app spends from the <strong>same time bank</strong>, so hopping to the next one doesn’t get you more.</p>
+                        <ul class="plain-list">
+                            <li>Holds 30 minutes and refills one minute every 20, unless you change it. There’s no midnight reset to wait for.</li>
+                            <li>The app closes when its minutes run out. Close it early and you get the unused ones back.</li>
+                            <li>Making the rules stricter is instant. Loosening them, or taking an app off the list, waits 24 hours.</li>
                         </ul>
                     </div>
-                    <div class="vig" aria-hidden="true">
-                        <div class="vig-pact">
-                            <span class="phone-app-dot big" style="background: #E07A8F">V</span>
-                            <div class="vig-title">Open Videos?</div>
-                            <div class="vig-sub">Opened 4 times today · 18 min in the Well</div>
-                            <div class="vig-ring"><span>3</span></div>
-                            <div class="vig-chips">
-                                <span>2</span><span>5</span><span>10</span><span>15</span><span>30</span>
-                            </div>
-                            <div class="vig-sub">minutes</div>
-                            <div class="vig-sub-btn">🌱 Open Kindle instead</div>
-                        </div>
+                    <div class="screen" aria-hidden="true">
+                        <h4>How long do you need Videos?</h4>
+                        <div class="small">18 of 30 min left in your time bank</div>
+                        <div class="small">Opened 4 times today</div>
+                        <div class="choices"><span>2 min</span><span>5 min</span><span>10 min</span><span>15 min</span><span class="off">30 min</span></div>
+                        <span class="pill solid block">Open Kindle instead (+10 points)</span>
+                        <div class="small center" style="margin-top: 14px">Never mind</div>
                     </div>
                 </div>
 
-                <div class="show-row flip reveal">
-                    <div class="show-copy">
-                        <span class="show-num">02 · Focus sessions</span>
-                        <h3>Cast a session — by hand, on schedule, or with a tap</h3>
-                        <p>An <strong>Enchantment</strong> is a list of apps to banish, or the only ones to allow. Cast it from the Focus tab, let a <strong>Ritual</strong> start it on its own, or tap an NFC <strong>Talisman</strong> — any cheap sticker or card.</p>
-                        <ul class="show-points">
-                            <li><span>Each talisman carries its own setup; tap to cast, tap again to dispel</span></li>
-                            <li><span>By default, only that talisman can end its session</span></li>
-                            <li><span>Breaks, Pomodoro auto-breaks, and Do Not Disturb while you focus</span></li>
+                <div class="part flip">
+                    <div>
+                        <h3>Focus sessions</h3>
+                        <p>Make a <strong>block list</strong> of apps to block, or of the only apps to allow. Start a session from the Focus tab, let a <strong>schedule</strong> start it, or scan an <strong>NFC tag</strong>. Any cheap sticker or card will do.</p>
+                        <ul class="plain-list">
+                            <li>Each tag has its own setup: what to block, how long, and whether breaks are allowed.</li>
+                            <li>By default, only the tag that started a session can end it. Leave the tag in another room.</li>
+                            <li>An app that’s already open is closed when a session starts or a break ends.</li>
                         </ul>
                     </div>
-                    <div class="vig" aria-hidden="true">
-                        <div class="vig-talisman">
-                            <div class="vig-nfc">
-                                <span class="vig-wave w1"></span><span class="vig-wave w2"></span><span class="vig-wave w3"></span>
-                                <span class="vig-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a4.5 4.5 0 0 1 0 6"/><path d="M10.5 6.5a8 8 0 0 1 0 11"/><path d="M14 4a11.5 11.5 0 0 1 0 16"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/></svg></span>
-                            </div>
-                            <div class="vig-session">
-                                <div class="vig-session-top">
-                                    <span class="vig-dotlive"></span> Deep Work · Desk talisman
-                                </div>
-                                <div class="vig-timer">1:24:10</div>
-                                <div class="vig-session-meta">
-                                    <span>Banish · 7 apps</span>
-                                    <span class="vig-bound">🔒 Bound</span>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="screen center" aria-hidden="true">
+                        <div>Focusing</div>
+                        <div class="timer">1:24:10</div>
+                        <div class="small">remaining</div>
+                        <div class="line" style="margin-top: 20px"><span>Started with tag</span><b>Desk</b></div>
+                        <div class="line"><span>Breaks</span><b>1 / 3 used</b></div>
+                        <span class="pill block" style="margin-top: 10px">Locked</span>
+                        <div class="small" style="margin-top: 10px">Scan Desk to end this session</div>
                     </div>
                 </div>
 
-                <div class="show-row reveal">
-                    <div class="show-copy">
-                        <span class="show-num">03 · Mana</span>
-                        <h3>Focus earns mana. Mana buys time when you need it</h3>
-                        <p>Timed sessions, rituals, productive apps and healthier substitutes all earn mana, by rules the app publishes. Spend it on a pour of Well minutes or an extra break — the price doubles with each pour that day.</p>
-                        <ul class="show-points">
-                            <li><span>Two daily trials and a weekly trial for bonus mana</span></li>
-                            <li><span>Nothing to buy: mana can only be earned</span></li>
+                <div class="part">
+                    <div>
+                        <h3>Points</h3>
+                        <p>Focusing earns points, and so does time in productive apps you choose. Spend them on five more minutes in the time bank or an extra break. The price of more time doubles each time you buy it that day.</p>
+                        <ul class="plain-list">
+                            <li>Two daily challenges and a weekly one pay extra.</li>
+                            <li>Points can only be earned. There is nothing to buy with money.</li>
                         </ul>
                     </div>
-                    <div class="vig" aria-hidden="true">
-                        <div class="vig-ledger">
-                            <div class="vig-ledger-head"><span>Balance</span><span class="vig-total">✦ 340</span></div>
-                            <div class="vig-today">Today</div>
-                            <div class="vig-line"><span>Timed session · 45 min</span><span class="plus">+45</span></div>
-                            <div class="vig-line"><span>Chose Kindle instead</span><span class="plus">+10</span></div>
-                            <div class="vig-line"><span>Kindle · 30 min</span><span class="plus">+60</span></div>
-                            <div class="vig-line"><span>Daily trial complete</span><span class="plus">+50</span></div>
-                            <div class="vig-line"><span>Poured 5 min into the Well</span><span class="minus">−75</span></div>
-                        </div>
+                    <div class="screen" aria-hidden="true">
+                        <div class="row" style="margin-bottom: 12px"><h4 style="margin: 0">Points</h4><span class="points-chip">340 points</span></div>
+                        <div class="line"><span>Focus · 45 min</span><b class="gain">+45</b></div>
+                        <div class="line"><span>Opened Kindle instead</span><b class="gain">+10</b></div>
+                        <div class="line"><span>Kindle · 30 min</span><b class="gain">+60</b></div>
+                        <div class="line"><span>Challenge reward</span><b class="gain">+50</b></div>
+                        <div class="line"><span>Added 5 min</span><b>−75</b></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Features -->
-        <section class="features-section" id="features">
-            <div class="container">
-                <div class="section-header reveal">
-                    <span class="eyebrow">The Spellbook</span>
-                    <h2>Everything you need to stay focused</h2>
-                    <p>Every feature in the app, free forever. No premium tier, no locked spells.</p>
-                </div>
-                <div class="features stagger">
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8S5.5 9.6 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 9.6 12 2.8 12 2.8z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg></div>
-                        <h3>The Mana Well</h3>
-                        <p>One shared pool of minutes for every distracting app, refilling slowly on its own. Quiet hours can pause the refill overnight.</p>
-                    </div>
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12"/><path d="M7.5 3v3.5L12 12l-4.5 5.5V21M16.5 3v3.5L12 12l4.5 5.5V21"/></svg></div>
-                        <h3>Pacts, Not Reflexes</h3>
-                        <p>2 to 30 minutes, after a three-second pause. A toast warns you a minute before the app closes.</p>
-                    </div>
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></div>
-                        <h3>Enchantments</h3>
-                        <p>Blocklists in Banish (blacklist) or Shield (whitelist) mode. Newly installed apps can be banished automatically.</p>
-                    </div>
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a4.5 4.5 0 0 1 0 6"/><path d="M10.5 6.5a8 8 0 0 1 0 11"/><path d="M14 4a11.5 11.5 0 0 1 0 16"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/></svg></div>
-                        <h3>Bring Your Own Talisman</h3>
-                        <p>Any NFC tag, sticker or card — no $50 brick required. Each one starts its own session setup.</p>
-                    </div>
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg></div>
-                        <h3>Scheduled Rituals</h3>
-                        <p>Sessions that start and end on time, overnight included. Skipping a day must be planned 24 hours ahead.</p>
-                    </div>
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4.5 3-7.5 8-7.5 0 5-3 7.5-8 7.5z"/><path d="M12 15.5c0-3.5-2.5-6-7-6 0 4 2.5 6 7 6z"/></svg></div>
-                        <h3>Healthier Substitutes</h3>
-                        <p>A pact can offer "Open Kindle instead" first. The swap — and time in productive apps — earns mana.</p>
-                    </div>
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.8-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.7-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div>
-                        <h3>Warden Mode</h3>
-                        <p>Optional device-owner enforcement: blocked apps grey out and won't open, and the app can't be uninstalled. <a class="card-link" href="warden.html">How it works →</a></p>
-                    </div>
-                    <div class="feature-card reveal">
-                        <div class="feature-icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7.5 16v-5M12 16V6.5M16.5 16v-8"/></svg></div>
-                        <h3>Insights</h3>
-                        <p>Well minutes per app, opens, focus by source, mana earned and spent, and your streak — for today, 7 or 30 days.</p>
-                    </div>
-                </div>
-
-                <div class="deeper-magic reveal">
-                    <h3>✦ Deeper magic, for when you need it</h3>
-                    <ul class="deeper-list">
-                        <li><span><strong>Commitments loosen slowly</strong> — taking an app off the Well, raising its capacity or speeding its refill waits 24 hours. Tightening is instant.</span></li>
-                        <li><span><strong>Morning focus gate</strong> — keep the Well's refill paused each morning until you've finished a focus session.</span></li>
-                        <li><span><strong>Talisman Lock</strong> — require an NFC tap to end a session early, and optionally block the Settings app while you focus.</span></li>
-                        <li><span><strong>Breaks &amp; auto-breaks (Pomodoro)</strong> — a set number of timed breaks per session, or a break started automatically after each focused stretch.</span></li>
-                        <li><span><strong>Emergency Stop</strong> — one escape hatch for true emergencies, on a weeks-long cooldown so it can't become a habit.</span></li>
-                        <li><span><strong>Hidden stop button</strong> — optionally remove the stop button entirely, so a session can't be ended on impulse.</span></li>
-                        <li><span><strong>Do Not Disturb while focusing</strong> — silenced during sessions, with a live countdown in the notification shade.</span></li>
-                        <li><span><strong>Protection Health</strong> — one card answers "am I actually protected right now?", with a one-tap fix for anything that's off.</span></li>
-                        <li><span><strong>Backup &amp; restore</strong> — export everything to a file, or back up automatically to a folder you choose. A restore can't be used to break a commitment.</span></li>
-                        <li><span><strong>Survives reboots</strong> — running sessions and scheduled rituals pick right back up after a device restart.</span></li>
+        <section id="movement">
+            <div class="container part">
+                <div>
+                    <h2>New: move first, scroll later</h2>
+                    <p>Connect your Garmin account and set a daily goal of steps or workout minutes. Until you meet either one, the time bank refills at <strong>half speed</strong>, or not at all if you prefer.</p>
+                    <ul class="plain-list">
+                        <li>Starts at 6,000 steps or a 20-minute workout. Workouts typed in by hand don’t count.</li>
+                        <li>Plan up to three rest days a month, no later than the day before.</li>
+                        <li>Uses a personal API key you create at Garmin. It’s stored encrypted on your phone, and your steps and workouts go from Garmin straight to the app. <a href="privacy.html#garmin">What the app reads</a></li>
                     </ul>
                 </div>
+                <div class="screen" aria-hidden="true">
+                    <h4>Movement goal</h4>
+                    <div class="small">Refills at half speed until today’s goal is met</div>
+                    <div class="line" style="margin-top: 16px"><span>Steps</span><b>4,200 of 6,000</b></div>
+                    <div class="bar" style="margin: 0 0 14px"><i style="width: 70%"></i></div>
+                    <div class="line"><span>Or a workout</span><b>0 of 20 min</b></div>
+                    <div class="bar" style="margin-top: 0"><i style="width: 0"></i></div>
+                </div>
             </div>
         </section>
 
-        <!-- Mana -->
-        <section class="mana-section" id="mana">
+        <section class="band" id="themes">
             <div class="container">
-                <div class="section-header reveal">
-                    <span class="eyebrow">The Currency</span>
-                    <h2>Mana, by published rules</h2>
-                    <p>Every number lives in one place, and the app shows the same rules on its Mana page. No hidden multipliers, nothing to buy.</p>
+                <div class="section-head">
+                    <h2>Three color themes, dark or light</h2>
+                    <p>The app has a new, simpler look. It’s dark unless you choose otherwise, and you can change it under Settings → Appearance.<span class="theme-controls"> Pick one here to see this site in it.</span></p>
                 </div>
-                <div class="mana-grid stagger">
-                    <div class="mana-card reveal">
+                <fieldset class="picker" aria-label="Colors">
+                    <label>
+                        <span class="swatches" aria-hidden="true"><i style="background: #2A3D45"></i><i style="background: #DDC9B4"></i><i style="background: #BCAC9B"></i><i style="background: #7A6C5D"></i><i style="background: #C17C74"></i></span>
+                        <input type="radio" name="theme" value="slate" checked>Slate and sand
+                    </label>
+                    <label>
+                        <span class="swatches" aria-hidden="true"><i style="background: #434A42"></i><i style="background: #E1CA96"></i><i style="background: #ACA885"></i><i style="background: #918B76"></i><i style="background: #626C66"></i></span>
+                        <input type="radio" name="theme" value="olive">Olive and gold
+                    </label>
+                    <label>
+                        <span class="swatches" aria-hidden="true"><i style="background: #2B4570"></i><i style="background: #A8D0DB"></i><i style="background: #7180AC"></i><i style="background: #E49273"></i><i style="background: #A37A74"></i></span>
+                        <input type="radio" name="theme" value="navy">Navy and sky
+                    </label>
+                </fieldset>
+                <fieldset class="modes theme-controls" aria-label="Brightness">
+                    <label><input type="radio" name="mode" value="light">Light</label>
+                    <label><input type="radio" name="mode" value="dark" checked>Dark</label>
+                    <label><input type="radio" name="mode" value="system">Match system</label>
+                </fieldset>
+            </div>
+        </section>
+
+        <section id="features">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Also in the app</h2>
+                    <p>Every feature is free. There is no premium tier.</p>
+                </div>
+                <div class="features">
+                    <div><h3>Replacement apps</h3><p>When you reach for a limited app, the question screen can suggest a better one first, and pay you points for taking it.</p></div>
+                    <div><h3>Schedules</h3><p>Sessions start and end on time on the days you set, overnight included. Skipping a day takes 24 hours’ notice.</p></div>
+                    <div><h3>Quiet hours and focus first</h3><p>Pause the refill overnight, or each day until you’ve finished a focus session.</p></div>
+                    <div><h3>Breaks</h3><p>Take a set number per session, or have one start automatically after each stretch of focus, Pomodoro style.</p></div>
+                    <div><h3>Harder to quit</h3><p>Hide the stop button, or require an NFC tag to stop and block the phone’s Settings meanwhile. One emergency stop every few weeks is there for real emergencies.</p></div>
+                    <div><h3>Do Not Disturb</h3><p>Silence notifications while you focus, with a live countdown in the notification shade.</p></div>
+                    <div><h3>Insights</h3><p>Minutes used, app opens, focus time, points and your streak, for today, 7 days or 30 days.</p></div>
+                    <div><h3>Permissions check</h3><p>One page tells you whether blocking is working right now, with a one-tap fix for anything that’s off.</p></div>
+                    <div><h3>New apps, blocked too</h3><p>A block list can add apps you install later, so a fresh download isn’t a way around it.</p></div>
+                    <div><h3>Backup and restore</h3><p>Save your setup to a file, or to a folder you choose every day or week. Restoring can’t be used to get out of a commitment.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="band" id="points">
+            <div class="container">
+                <div class="section-head">
+                    <h2>What points earn and cost</h2>
+                    <p>These are all the rules. The app shows the same ones on its Points page.</p>
+                </div>
+                <div class="rules">
+                    <div class="card">
                         <h3>Earn</h3>
                         <table>
-                            <tbody>
-                                <tr><td><strong>Timed focus session</strong></td><td>1 per minute, up to 240 a day</td></tr>
-                                <tr><td><strong>Ritual, or a talisman session with no length</strong></td><td>30 once a day, after an hour</td></tr>
-                                <tr><td><strong>Productive apps &amp; substitutes</strong></td><td>2 per minute, up to 120 a day</td></tr>
-                                <tr><td><strong>Choosing a substitute from the pact screen</strong></td><td>10, the first 3 times a day</td></tr>
-                                <tr><td><strong>Daily trials (two a day) / weekly trial</strong></td><td>40–60 each / 150–200</td></tr>
-                            </tbody>
+                            <tr><td>Timed focus session</td><td>1 per minute, up to 240 a day</td></tr>
+                            <tr><td>Scheduled session, or an NFC session with no length</td><td>30 once a day, after an hour</td></tr>
+                            <tr><td>Time in productive and replacement apps</td><td>2 per minute, up to 120 a day</td></tr>
+                            <tr><td>Opening the replacement from a block screen</td><td>10, the first 3 times a day</td></tr>
+                            <tr><td>Daily challenges, two a day</td><td>40–60 each</td></tr>
+                            <tr><td>Weekly challenge</td><td>150–200</td></tr>
                         </table>
                     </div>
-                    <div class="mana-card reveal">
+                    <div class="card">
                         <h3>Spend</h3>
                         <table>
-                            <tbody>
-                                <tr><td><strong>Pour 5 minutes into the Well</strong></td><td>75, doubling with each pour that day</td></tr>
-                                <tr><td><strong>One extra break in a session</strong></td><td>50</td></tr>
-                            </tbody>
+                            <tr><td>Add 5 minutes to the time bank</td><td>75, doubling each time that day</td></tr>
+                            <tr><td>One extra break in a session</td><td>50</td></tr>
                         </table>
-                        <p class="mana-note">When the Well runs dry, the pact screen says when time will be back — and offers a pour if you've earned one. Saved-up mana can still buy a hard day's extra time; it just gets expensive fast.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Warden Mode -->
-        <section class="warden-section" id="warden">
+        <section id="strict">
             <div class="container">
-                <div class="section-header reveal">
-                    <span class="eyebrow">Maximum Enforcement</span>
-                    <h2>Summon the Warden</h2>
-                    <p>For when an app-level block isn't enough: make Focus Pocus the device owner, and Android itself enforces the spell.</p>
+                <div class="section-head">
+                    <h2>Strict mode</h2>
+                    <p>If you keep finding ways around your own rules, let Android enforce them. Strict mode makes Focus Pocus the phone’s <em>device owner</em>, a role built for managed work phones.</p>
                 </div>
-                <div class="warden-grid">
-                    <div class="warden-copy reveal">
-                        <ul class="warden-pillars">
-                            <li>
-                                <span class="warden-pillar-icon" aria-hidden="true">🛡️</span>
-                                <div>
-                                    <h3>Blocking the OS enforces</h3>
-                                    <p>During a focus session, blocked apps are <strong>suspended</strong> at the system level — launcher icons grey out and Android refuses to open them. Well apps stay greyed out around the clock until a pact un-greys them for exactly the minutes you chose. No overlay race, no split-second flash of your feed.</p>
-                                </div>
-                            </li>
-                            <li>
-                                <span class="warden-pillar-icon" aria-hidden="true">⛓️</span>
-                                <div>
-                                    <h3>Uninstall-proof willpower</h3>
-                                    <p>While Warden Mode is active, Focus Pocus <strong>cannot be uninstalled</strong> — so a 1 a.m. moment of weakness can't undo what your better self set up. Removing the Warden must be requested 24 hours in advance.</p>
-                                </div>
-                            </li>
-                            <li>
-                                <span class="warden-pillar-icon" aria-hidden="true">🕊️</span>
-                                <div>
-                                    <h3>Transparent, reversible, no root</h3>
-                                    <p>Built on Android's standard device-owner role and used for exactly two things: suspending blocked apps and blocking uninstall. Remove it from Settings whenever you like — after a 24-hour cooling-off, and never mid-session.</p>
-                                </div>
-                            </li>
-                        </ul>
-                        <div class="warden-cta">
-                            <a href="warden.html" class="btn">Read the Warden Mode guide</a>
-                            <a href="warden.html#technicalities" class="btn-ghost">
-                                The technicalities
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M6 12l4-4-4-4"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <div class="warden-demo reveal">
-                        <div class="terminal" role="img" aria-label="Terminal showing the one-time adb command that grants Focus Pocus device-owner status">
-                            <div class="terminal-bar">
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-dot"></span>
-                                <span class="terminal-title">the summoning — one time only</span>
-                            </div>
-                            <div class="terminal-body"><span class="t-prompt">$</span> adb shell dpm set-device-owner \
-      com.infinicada.focuspocus/.FocusDeviceAdminReceiver
-
-<span class="t-success">Success:</span> Device owner set to package
-com.infinicada.focuspocus
-
-<span class="t-comment"># icons grey out the moment you cast ✨</span></div>
-                        </div>
-                        <p class="warden-caption">One command from a computer with <code>adb</code>, and the Warden holds the keys. The same steps are shown in-app under <strong>Settings → Warden Mode</strong>, with tap-to-copy commands.</p>
-                    </div>
+                <div class="cards three">
+                    <div class="card"><h3>Blocked apps can’t open</h3><p>They turn gray in the launcher and Android refuses to start them. Limited apps stay gray until you open them from Home.</p></div>
+                    <div class="card"><h3>The app can’t be uninstalled</h3><p>Not from the launcher, Settings or the Play Store, for as long as strict mode is on.</p></div>
+                    <div class="card"><h3>You can still turn it off</h3><p>Ask 24 hours ahead, outside a focus session. It needs no root and leaves nothing behind.</p></div>
                 </div>
+                <div class="actions" style="margin-top: 28px"><a href="strict-mode.html" class="btn outline">Read the setup guide</a></div>
             </div>
         </section>
 
-        <!-- Beta -->
-        <section class="beta-section" id="beta">
+        <section class="band" id="privacy">
             <div class="container">
-                <div class="section-header reveal">
-                    <span class="eyebrow">Early Access</span>
-                    <h2>Join the Closed Beta</h2>
-                    <p>Get early access to Focus Pocus and help shape the app before public launch.</p>
+                <div class="section-head">
+                    <h2>Your data stays on your phone</h2>
+                    <p>There is no account and no Infinicada server. Your app lists, usage and history are kept on the phone.</p>
                 </div>
-                <div class="beta-steps stagger">
-                    <div class="beta-step reveal">
-                        <span class="step-number" aria-hidden="true">1</span>
-                        <h3>Request Access</h3>
-                        <p>Send a request to join the Focus Pocus Testers Google Group. You'll receive a confirmation once approved.</p>
-                        <div class="beta-step-actions">
-                            <a href="https://groups.google.com/g/focus-pocus-testers" class="btn" target="_blank" rel="noopener noreferrer">Join the Testers Group</a>
-                        </div>
-                    </div>
-                    <div class="beta-connector" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M8 16h16M20 10l6 6-6 6"/>
-                        </svg>
-                    </div>
-                    <div class="beta-step reveal">
-                        <span class="step-number" aria-hidden="true">2</span>
-                        <h3>Download the App</h3>
-                        <p>Once you're approved and added to the group, use one of the links below to install the beta.</p>
-                        <div class="beta-step-actions">
-                            <a href="https://play.google.com/store/apps/details?id=com.infinicada.focuspocus" class="btn" target="_blank" rel="noopener noreferrer">Download on Android</a>
-                            <a href="https://play.google.com/apps/testing/com.infinicada.focuspocus" class="btn-outline" target="_blank" rel="noopener noreferrer">Open Testing Page</a>
-                        </div>
-                    </div>
+                <div class="features">
+                    <div><h3>Crash reports are up to you</h3><p>On a new install they stay off unless you turn them on. They never say which apps you block.</p></div>
+                    <div><h3>Garmin only if you connect it</h3><p>The app reads your steps and workouts from Garmin for the movement goal, and sends them nowhere.</p></div>
+                    <div><h3>No ads or tracking</h3><p>The advertising ID is removed from the app.</p></div>
+                    <div><h3>Backups go where you put them</h3><p>The app never uploads one itself, and your Garmin key is never in it.</p></div>
                 </div>
+                <p style="margin-top: 32px"><a href="privacy.html">Read the privacy policy</a></p>
             </div>
         </section>
 
-        <!-- Privacy -->
-        <section class="privacy-section" id="privacy">
+        <section id="beta">
             <div class="container">
-                <div class="section-header reveal">
-                    <span class="eyebrow">No Dark Arts</span>
-                    <h2>Private by design</h2>
-                    <p>Your apps, settings and history stay on your phone. The one thing the app sends is stated plainly below.</p>
+                <div class="section-head">
+                    <h2>Join the closed beta</h2>
+                    <p>Two steps, in this order. Google Play only offers the app to members of the testers group.</p>
                 </div>
-                <div class="privacy-points stagger">
-                    <div class="privacy-point reveal">
-                        <h3>No account</h3>
-                        <p>No sign-up, no name, no email. Nothing personal is ever collected.</p>
+                <div class="cards">
+                    <div class="card">
+                        <h3>1. Join the testers group</h3>
+                        <p>Ask to join the Focus Pocus Testers group on Google Groups. You’ll get a confirmation once you’re approved.</p>
+                        <div class="actions"><a href="https://groups.google.com/g/focus-pocus-testers" class="btn" target="_blank" rel="noopener noreferrer">Join the group</a></div>
                     </div>
-                    <div class="privacy-point reveal">
-                        <h3>Stays on device</h3>
-                        <p>Blocklists, usage and history are stored locally and never uploaded. Backups go only where you put them.</p>
-                    </div>
-                    <div class="privacy-point reveal">
-                        <h3>No ads, no tracking</h3>
-                        <p>The advertising ID is removed. No cross-app tracking or ad targeting, and nothing is sold or shared.</p>
-                    </div>
-                    <div class="privacy-point reveal">
-                        <h3>Optional diagnostics</h3>
-                        <p>Anonymous crash reports and basic usage stats help fix bugs. On by default; one toggle turns them off.</p>
+                    <div class="card">
+                        <h3>2. Install the app</h3>
+                        <p>Once you’re in the group, accept the test invitation, then install from Google Play.</p>
+                        <div class="actions">
+                            <a href="https://play.google.com/apps/testing/com.infinicada.focuspocus" class="btn outline" target="_blank" rel="noopener noreferrer">Become a tester</a>
+                            <a href="https://play.google.com/store/apps/details?id=com.infinicada.focuspocus" class="btn outline" target="_blank" rel="noopener noreferrer">Open Google Play</a>
+                        </div>
                     </div>
                 </div>
-                <p class="privacy-more reveal"><a href="privacy.html">Read the full privacy policy →</a></p>
             </div>
         </section>
     </main>
 
     <footer>
-        <div class="footer-inner">
-            <div><span class="footer-brand">Infinicada</span><p class="footer-tag">Building tools to help you reclaim your time.</p></div>
+        <div class="container footer-inner">
+            <span>&copy; 2026 Infinicada</span>
             <div class="footer-links">
-                <a href="warden.html">Warden Mode</a>
-                <a href="privacy.html">Privacy Policy</a>
+                <a href="index.html">Home</a>
+                <a href="strict-mode.html">Strict mode</a>
+                <a href="privacy.html">Privacy policy</a>
                 <a href="https://github.com/cdwilliams40/FocusPocus" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="mailto:contact@infinicada.com">contact@infinicada.com</a>
             </div>
         </div>
-        <div class="footer-bottom">
-            &copy; 2026 Infinicada. All rights reserved.
-        </div>
     </footer>
-
-    <script>
-        // ── Sticky nav background on scroll ──
-        const navbar = document.getElementById('navbar');
-        const onScroll = () => {
-            navbar.classList.toggle('scrolled', window.scrollY > 20);
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-
-        // ── Mobile menu toggle ──
-        const hamburgerBtn = document.getElementById('hamburgerBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-
-        hamburgerBtn.addEventListener('click', () => {
-            const isOpen = mobileMenu.classList.toggle('open');
-            hamburgerBtn.setAttribute('aria-expanded', isOpen);
-        });
-
-        // Close mobile menu when a link is tapped
-        mobileMenu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.remove('open');
-                hamburgerBtn.setAttribute('aria-expanded', 'false');
-            });
-        });
-
-        // ── Scroll reveal with IntersectionObserver ──
-        const revealElements = document.querySelectorAll('.reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-
-        revealElements.forEach(el => observer.observe(el));
-    </script>
-
 </body>
 </html>

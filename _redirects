@@ -1,0 +1,3 @@
+# Warden Mode was renamed strict mode in app version 2.2.
+/warden /strict-mode 301
+/warden.html /strict-mode 301
