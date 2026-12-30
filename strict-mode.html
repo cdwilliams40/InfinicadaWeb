@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-theme="slate" data-mode="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strict mode setup guide – Focus Pocus</title>
+    <meta name="description" content="Set up Focus Pocus strict mode: Android keeps blocked apps closed and the app can’t be uninstalled on impulse. One adb command, no root, reversible.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Strict mode setup guide – Focus Pocus">
+    <meta property="og:description" content="Set up Focus Pocus strict mode: Android keeps blocked apps closed and the app can’t be uninstalled on impulse. One adb command, no root, reversible.">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="assets/site.js"></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <nav class="site-nav" aria-label="Main">
+        <div class="container nav-inner">
+            <a href="index.html" class="nav-logo"><img src="assets/logo.png" alt="" width="34" height="34">Focus Pocus</a>
+            <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="#why">Why use it</a>
+                <a href="#enforcement">What it changes</a>
+                <a href="#setup">Setup</a>
+                <a href="#troubleshooting">Troubleshooting</a>
+                <a href="index.html#beta" class="nav-cta">Join the beta</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main" class="doc">
+        <div class="container narrow">
+            <h1>Strict mode</h1>
+            <p class="lead">Strict mode makes Focus Pocus your phone’s <strong>device owner</strong>, the role companies use to manage work phones. Android itself then keeps blocked apps closed, and Focus Pocus can’t be uninstalled on impulse.</p>
+            <p>It’s optional. You set it up once, in about ten minutes, from a computer with <code>adb</code>. It needs no root, and you can turn it off again.</p>
+            <div class="actions" style="margin: 28px 0"><a href="#setup" class="btn">Go to setup</a></div>
+
+            <h2 id="why">Why use it</h2>
+            <p>Most Android app blockers, Focus Pocus included, use an accessibility service that notices when a blocked app comes to the front and steps in. That works well, but it has two weak spots:</p>
+            <ul>
+                <li><strong>The blocked app starts first.</strong> You may see a flash of your feed before it closes.</li>
+                <li><strong>The blocker can be uninstalled.</strong> In a weak moment, that takes under a minute.</li>
+            </ul>
+            <p>Strict mode closes both.</p>
+
+            <h2 id="enforcement">What it changes</h2>
+            <ul>
+                <li><strong>Blocked apps are suspended during a session.</strong> Their icons turn gray and Android won’t open them. A list that allows only some apps suspends every other app you can launch.</li>
+                <li><strong>Limited apps stay gray around the clock.</strong> Open one from Home in Focus Pocus and it’s available for exactly the minutes you chose. This is a separate switch, on by default.</li>
+                <li><strong>Focus Pocus can’t be uninstalled</strong> from the launcher, Settings or the Play Store.</li>
+                <li><strong>Breaks still work.</strong> Apps your session blocks come back for the break and turn gray again after it.</li>
+            </ul>
+            <p>Your launcher, keyboard and core system apps are never suspended.</p>
+
+            <h3>Who does what</h3>
+            <p>The accessibility service keeps running, both as a fallback and for everything strict mode doesn’t cover.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Job</th><th scope="col">Done by</th></tr></thead>
+                    <tbody>
+                        <tr><td>Keeping blocked apps closed in a session</td><td>Android, with the accessibility service as a fallback</td></tr>
+                        <tr><td>Keeping limited apps closed until you open them</td><td>Android, with the accessibility service as a fallback</td></tr>
+                        <tr><td>Preventing uninstall</td><td>Android</td></tr>
+                        <tr><td>Asking how long you need, and closing the app when time runs out</td><td>Focus Pocus</td></tr>
+                        <tr><td>Session and break timers</td><td>Focus Pocus</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 id="technicalities">How it works</h2>
+            <p>Device owner is a standard Android role, not root. Nothing on the phone is patched or flashed. A phone can have only one device owner, and Android grants the role only when no accounts are signed in, which is why setup takes a computer and a command.</p>
+            <p>The role allows a lot. Focus Pocus uses it to do two things:</p>
+            <ul>
+                <li><code>setPackagesSuspended()</code> suspends blocked apps during sessions, and limited apps while they’re closed.</li>
+                <li><code>setUninstallBlocked()</code> keeps Focus Pocus installed.</li>
+            </ul>
+            <p>There is no server, remote control or monitoring, and strict mode collects no data. You can read the code in <a href="https://github.com/cdwilliams40/FocusPocus/blob/master/app/src/main/java/com/infinicada/focuspocus/DeviceOwnerManager.kt" target="_blank" rel="noopener noreferrer">DeviceOwnerManager.kt</a>, and the <a href="privacy.html#permissions">privacy policy</a> covers it too.</p>
+            <p>The app works out which apps should be suspended whenever a session changes, and again every minute. If the phone restarts or you install a new app mid-session, it corrects itself.</p>
+
+            <h2 id="setup">Set it up</h2>
+            <p>The app shows the same steps under <strong>Settings → Strict mode</strong>. You’ll need:</p>
+            <ul>
+                <li>Android 10 or later, on a phone that isn’t managed by a company and has no work profile or extra users</li>
+                <li>A computer with <code>adb</code>, and a USB cable that carries data</li>
+            </ul>
+            <h3>1. Remove your accounts for now</h3>
+            <p>Remove every account under <strong>Settings → Passwords &amp; accounts</strong>. You can add them all back as soon as setup is done.</p>
+            <h3>2. Connect the phone</h3>
+            <p>Turn on Developer options by tapping the build number seven times in Settings → About phone. Then turn on <strong>USB debugging</strong>, plug the phone in, and check that the computer sees it:</p>
+            <div class="code"><pre><code>adb devices</code></pre><button class="copy-btn" type="button">Copy</button></div>
+            <p>The phone should be listed with <code>device</code> next to it. If it says <code>unauthorized</code>, accept the prompt on the phone.</p>
+            <h3>3. Run the command</h3>
+            <div class="code"><pre><code>adb shell dpm set-device-owner com.infinicada.focuspocus/.FocusDeviceAdminReceiver</code></pre><button class="copy-btn" type="button">Copy</button></div>
+            <p>When it works, the reply starts with <code>Success: Device owner set to package</code>.</p>
+            <h3>4. Turn on graying out</h3>
+            <p>In <strong>Settings → Strict mode</strong>, tap <strong>I ran the command — check status</strong>, then turn on <strong>Gray out blocked apps</strong>. <strong>Gray out limited apps</strong> comes on with it.</p>
+            <p>Now add your accounts back and reinstall anything you removed.</p>
+
+            <h2 id="troubleshooting">If something goes wrong</h2>
+            <h3>“There are already some accounts on the device”</h3>
+            <p>Some apps, such as Instagram, WhatsApp and Signal, register accounts that Android’s settings don’t show. Phone makers’ own accounts count too. List them all:</p>
+            <div class="code"><pre><code>adb shell dumpsys account</code></pre><button class="copy-btn" type="button">Copy</button></div>
+            <p>Each account’s <code>type</code> names the app that owns it. Uninstall that app or clear its storage. Then check for extra users and work profiles:</p>
+            <div class="code"><pre><code>adb shell pm list users</code></pre><button class="copy-btn" type="button">Copy</button></div>
+            <p>Remove any extra user with <code>adb shell pm remove-user &lt;id&gt;</code>, restart the phone, and run the setup command again. As a last resort, factory reset the phone and skip every sign-in step. A reset erases the phone, so back it up first.</p>
+            <h3>The computer doesn’t see the phone</h3>
+            <p>Try another cable, since some only charge. Check that USB debugging is on, and look for a prompt on the phone. Running <code>adb kill-server</code> and then <code>adb devices</code> starts the connection over.</p>
+            <h3>You built the app yourself</h3>
+            <p>Android Studio’s Run button installs a <em>test-only</em> build, and Android allows those to be removed even as device owner. Install a normal build with <code>adb install</code> instead. The app warns you under Settings → Strict mode if this applies. Builds from Google Play aren’t affected.</p>
+
+            <h2 id="removal">Turn it off</h2>
+            <p>Go to <strong>Settings → Strict mode → Ask to turn off strict mode</strong>. After 24 hours you can turn it off there, as long as no focus session is running. You can change your mind at any time before then.</p>
+            <p>Every app comes back, and Focus Pocus can be uninstalled like any other app. The only other way out is a factory reset. To use strict mode again, you need to run the setup command again.</p>
+
+            <h2 id="faq">Questions</h2>
+            <details><summary>Does this give Infinicada control of my phone?</summary><p>No. There is no server to control it from. The app uses the role only on the phone, to suspend apps and to block its own uninstall.</p></details>
+            <details><summary>Will I lose accounts or data?</summary><p>Not from strict mode itself. You sign back in to your accounts after setup. If you uninstall an app or clear its storage to get rid of a hidden account, that app’s data on the phone goes with it, so back up anything you need first, such as WhatsApp or Signal chats.</p></details>
+            <details><summary>What if I need a blocked app during a session?</summary><p>Take a break, if the session has any left, or use the emergency stop, which is available once every few weeks.</p></details>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container footer-inner">
+            <span>&copy; 2026 Infinicada</span>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="strict-mode.html">Strict mode</a>
+                <a href="privacy.html">Privacy policy</a>
+                <a href="https://github.com/cdwilliams40/FocusPocus" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="mailto:contact@infinicada.com">contact@infinicada.com</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
